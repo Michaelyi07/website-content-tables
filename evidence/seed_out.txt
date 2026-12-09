@@ -1,0 +1,2 @@
+seeded rows: {'site_media': 1, 'site_page': 2, 'site_block': 5, 'site_page_revision': 2} total=10
+seed OK: 10 fictional rows across 4 tables

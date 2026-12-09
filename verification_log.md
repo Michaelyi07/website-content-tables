@@ -42,7 +42,7 @@ No new upgrade operations detected.
 
 `alembic check` exit code 0 — the migration matches the models exactly (no
 drift). The downgrade -1 path is exercised inside the pytest suite
-(`test_downgrade_minus_one_then_reupgrade`: downgrade runs, asserts
+(`test_downgrade_removes_all_four_tables`: downgrade runs, asserts
 site_page_revision is gone from information_schema, then re-upgrades to head).
 
 ## 3. Seed script (10 fictional rows across the four tables)
@@ -82,11 +82,13 @@ $ python -m pytest -v
 <python> tests/test_constraints.py::test_duplicate_live_slug_rejected PASSED      [ 82%]
 <python> tests/test_constraints.py::test_same_slug_different_site_passes PASSED   [ 85%]
 <python> tests/test_constraints.py::test_same_slug_reusable_after_soft_delete PASSED [ 89%]
-<python> tests/test_migrations.py::test_upgrade_head_creates_all_four_tables PASSED [ 92%]
+<python> tests/test_constraints.py::test_media_alt_text_whitespace_only_rejected PASSED [ 92%]
+<python> tests/test_constraints.py::test_seed_version_consistency_between_page_and_latest_revision PASSED [ 93%]
+<python> tests/test_migrations.py::test_upgrade_head_creates_all_four_tables PASSED [ 96%]
 <python> tests/test_migrations.py::test_alembic_check_reports_no_new_operations PASSED [ 96%]
-<python> tests/test_migrations.py::test_downgrade_minus_one_then_reupgrade PASSED [100%]
+<python> tests/test_migrations.py::test_downgrade_removes_all_four_tables PASSED [100%]
 
-============================= 29 passed in 21.23s =============================
+============================= 30 passed in 22.35s =============================
 ```
 
 ## 5. Post-run database state (live rows)
@@ -102,7 +104,7 @@ $ psql -h 127.0.0.1 -p 5433 -U postgres -d site_content_test -tc "SELECT count(*
   information_schema and asserts all four tables exist after upgrade;
   `test_alembic_check_reports_no_new_operations` runs the real alembic CLI and
   requires the exact success message "No new upgrade operations detected.";
-  `test_downgrade_minus_one_then_reupgrade` runs downgrade -1, asserts the
+  `test_downgrade_removes_all_four_tables` runs downgrade -1, asserts the
   last-migrated table is physically gone, then re-upgrades.
 - AC2: 8 valid payloads (one per block_type) all pass Pydantic validation and
   8 invalid payloads (one per block_type, each violating that type's own

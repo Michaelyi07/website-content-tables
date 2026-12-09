@@ -54,7 +54,7 @@ export SITE_CONTENT_DATABASE_URL=postgresql+psycopg://postgres@127.0.0.1:5433/si
 python -m alembic upgrade head
 python -m alembic check          # must report: No new upgrade operations detected.
 
-# 3) seed (10 fictional rows across the four tables)
+# 3) seed (10 fictional content rows + 1 media asset = 11 rows; the 8 blocks cover ALL 8 block_types)
 python scripts/seed.py
 
 # 4) tests (AC1 uses the real alembic CLI; downgrade -1 runs then re-upgrades)

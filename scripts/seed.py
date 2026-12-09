@@ -1,5 +1,7 @@
-"""Seed script: reset the four tables and insert 10 fictional rows covering
-site_media, site_page, site_block and site_page_revision.
+"""Seed script: reset the four tables and insert fictional rows covering
+site_media, site_page, site_block and site_page_revision. Composition:
+1 media + 1 page + 8 blocks (one per block_type, ALL 8 types covered) +
+1 revision = 10 content rows + 1 media asset.
 
 Usage: python scripts/seed.py    (env: SITE_CONTENT_DATABASE_URL, required)
 Idempotent: deletes all rows first (downstream FK order), then inserts.
@@ -68,48 +70,46 @@ def main() -> int:
             SiteBlock(
                 org_id=org, site_id=site, page_id=page.id,
                 block_type="rich_text", sort_order=1, status="published",
-                payload={"content": "# 虚构演示\n\n这是一段富文本内容。", "format": "markdown"},
+                payload=validate_payload("rich_text", {"content": "# 虚构演示\n\n这是一段富文本内容。", "format": "markdown"}),
             ),
             SiteBlock(
                 org_id=org, site_id=site, page_id=page.id,
                 block_type="stats", sort_order=2, status="draft",
                 payload=validate_payload("stats", {"items": [["会员企业", "100"], ["合作活动", "45"], ["入驻团队", "32"]]}),
             ),
-        ]
-        session.add_all(blocks)
-
-        # second page (draft) covering more block types
-        page2 = SitePage(
-            org_id=org, site_id=site,
-            slug="about", title="关于我们（虚构演示）", page_type="about",
-            status="draft", version=1,
-        )
-        session.add(page2)
-        session.flush()
-        blocks += [
             SiteBlock(
-                org_id=org, site_id=site, page_id=page2.id,
-                block_type="image_gallery", sort_order=0, status="draft",
+                org_id=org, site_id=site, page_id=page.id,
+                block_type="image_gallery", sort_order=3, status="draft",
                 payload=validate_payload("image_gallery", {"media_ids": [str(media.id)], "caption": "虚构演示图集"}),
             ),
             SiteBlock(
-                org_id=org, site_id=site, page_id=page2.id,
-                block_type="faq", sort_order=1, status="draft",
+                org_id=org, site_id=site, page_id=page.id,
+                block_type="cta", sort_order=4, status="draft",
+                payload=validate_payload("cta", {"title": "立即入会", "button_label": "提交申请", "link": "/join"}),
+            ),
+            SiteBlock(
+                org_id=org, site_id=site, page_id=page.id,
+                block_type="faq", sort_order=5, status="draft",
                 payload=validate_payload("faq", {"items": [{"question": "如何预约参观？", "answer": "在小程序内提交预约申请即可。"}]}),
+            ),
+            SiteBlock(
+                org_id=org, site_id=site, page_id=page.id,
+                block_type="logo_wall", sort_order=6, status="draft",
+                payload=validate_payload("logo_wall", {"items": [str(media.id)]}),
+            ),
+            SiteBlock(
+                org_id=org, site_id=site, page_id=page.id,
+                block_type="timeline", sort_order=7, status="draft",
+                payload=validate_payload("timeline", {"items": [{"date_label": "2026-01", "title": "平台上线", "description": "虚构演示"}]}),
             ),
         ]
         session.add_all(blocks)
 
         revision = SitePageRevision(
             org_id=org, site_id=site, page_id=page.id, version=1,
-            snapshot={"slug": "home", "title": "首页（虚构演示）", "block_count": 3},
+            snapshot={"slug": "home", "title": "首页（虚构演示）", "block_count": 8},
         )
         session.add(revision)
-        revision2 = SitePageRevision(
-            org_id=org, site_id=site, page_id=page2.id, version=1,
-            snapshot={"slug": "about", "title": "关于我们（虚构演示）", "block_count": 2},
-        )
-        session.add(revision2)
         session.commit()
 
         # every seeded block payload must be valid under its Pydantic schema
@@ -123,10 +123,10 @@ def main() -> int:
         }
     total = sum(counts.values())
     print(f"seeded rows: {counts} total={total}")
-    if total != 10:
-        print(f"ERROR: expected 10 rows total, got {total}")
+    if total != 11:
+        print(f"ERROR: expected 11 rows total, got {total}")
         return 1
-    print("seed OK: 10 fictional rows across 4 tables")
+    print("seed OK: 10 fictional content rows (1 page + 8 blocks covering ALL 8 block_types + 1 revision) plus 1 media asset = 11 rows across 4 tables")
     return 0
 
 

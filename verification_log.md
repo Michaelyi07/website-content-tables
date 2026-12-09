@@ -49,8 +49,8 @@ site_page_revision is gone from information_schema, then re-upgrades to head).
 
 ```
 $ python scripts/seed.py
-seeded rows: {'site_media': 1, 'site_page': 2, 'site_block': 5, 'site_page_revision': 2} total=10
-seed OK: 10 fictional rows across 4 tables
+seeded rows: {'site_media': 1, 'site_page': 1, 'site_block': 8, 'site_page_revision': 1} total=11
+seed OK: 10 fictional content rows (1 page + 8 blocks covering ALL 8 block_types + 1 revision) plus 1 media asset = 11 rows across 4 tables
 ```
 
 ## 4. Full pytest suite (28 tests)
@@ -96,6 +96,16 @@ $ python -m pytest -v
 ```
 $ psql -h 127.0.0.1 -p 5433 -U postgres -d site_content_test -tc "SELECT count(*) FROM site_page WHERE slug='home' AND deleted_at IS NULL"
      1
+
+$ psql -h 127.0.0.1 -p 5433 -U postgres -d site_content_test -tc "SELECT block_type, count(*) FROM site_block GROUP BY block_type ORDER BY block_type"
+     cta           | 1
+     faq           | 1
+     hero          | 1
+     image_gallery | 1
+     logo_wall     | 1
+     rich_text     | 1
+     stats         | 1
+     timeline      | 1
 ```
 
 ## What each AC gate proves (mechanism level)

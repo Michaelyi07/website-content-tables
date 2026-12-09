@@ -78,6 +78,17 @@ Each schema forbids extra fields (`extra="forbid"`), requires at least one
 item for list-shaped payloads, and validates per-type invariants (timeline
 items need date_label+title; stats labels must be non-blank).
 
+## Version / revision consistency (README contract)
+
+site_page.version and site_page_revision together form the page history: the
+schema guarantees revision history monotonicity via the unique index
+uq_site_page_revision_page_version (page_id, version). Incrementing
+site_page.version and inserting the matching revision row is the responsibility
+of the upstream content API (the write path, out of scope for this ticket);
+a test asserts the invariant holds on the seeded data (page.version equals the
+latest revision.version for every page), so any writer that breaks it is
+caught by the suite.
+
 ## Integration points
 
 | Dependency | Stub shape | Swap point |

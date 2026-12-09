@@ -138,3 +138,33 @@ def test_same_slug_reusable_after_soft_delete(session):
         ).scalar()
     assert live == 1  # partial unique index guarantees exactly one live row
     assert total == 2  # soft-deleted row is retained (deleted_at set)
+
+    # cleanup: remove this test's own rows so repeated runs stay deterministic
+    session.execute(text(
+        "DELETE FROM site_page WHERE slug = :s AND site_id = :site"
+    ), {"s": "reusable-after-delete", "site": p1.site_id})
+    session.commit()
+
+
+# --- version / revision consistency (seed data + schema guarantee) ------------
+
+def test_seed_version_consistency_between_page_and_latest_revision(session):
+    """site_page.version must equal the latest site_page_revision.version for
+    the same page (the write path maintains this; the schema enforces the
+    revision history via uq_site_page_revision_page_version)."""
+    engine = session.bind
+    with engine.connect() as conn:
+        rows = conn.execute(text(
+            "SELECT p.slug, p.version, "
+            "  (SELECT max(r.version) FROM site_page_revision r WHERE r.page_id = p.id) AS latest_rev "
+            "FROM site_page p"
+        )).fetchall()
+    for slug, page_version, latest_rev in rows:
+        if latest_rev is None:
+            # pages without revision rows are fixtures created by other tests
+            # in this module; the invariant applies to real (seeded) pages
+            continue
+        assert page_version == latest_rev, (
+            f"page {slug}: site_page.version={page_version} != latest revision {latest_rev}"
+        )
+        assert page_version >= 1

@@ -1,10 +1,10 @@
 [PASS] AC1: alembic upgrade head / downgrade -1 均成功，alembic check 无新增操作
-       3 passed in 13.67s
+       3 passed in 21.04s
 [PASS] AC2: 8 种 block_type 各有一条校验通过、一条校验失败的测试用例
-       16 passed in 1.41s
+       16 passed in 1.44s
 [PASS] AC3: alt_text 为空的媒体记录写入被拒绝（测试通过）
-       3 passed in 2.35s
+       3 passed in 2.33s
 [PASS] AC4: 某页面软删除后，可用相同 slug 重新创建页面（测试通过）
-       3 passed in 2.24s
+       3 passed in 2.55s
 ============================================================
 ALL GATES: PASS

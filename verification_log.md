@@ -118,3 +118,5 @@ $ psql -h 127.0.0.1 -p 5433 -U postgres -d site_content_test -tc "SELECT count(*
   after soft-deleting the first page, a new page with the same slug succeeds
   and a raw SQL count proves exactly one live row and two total rows (the
   soft-deleted one retained).
+- Version/revision consistency: for every seeded page, site_page.version
+  equals the latest site_page_revision.version (writer-contract test).
